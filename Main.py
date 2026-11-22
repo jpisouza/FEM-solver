@@ -158,7 +158,7 @@ def main():
             if i>=SolidProp['Fluid_conv']:
                 n_max = 30
             error = 1000.0
-            while error >= 1e-7 and n <= n_max:
+            while error >= 1e-5 and n <= n_max:
                 # print ('--------Start of convergence iteration ' + str(n) + ' --------\n')
                 # u_prime_x_ant = SolidFEM.u_prime_x
                 # FSIForces_ant = FEM.fluid.FSIForces[:,0].copy()
