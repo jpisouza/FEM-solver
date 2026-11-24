@@ -64,7 +64,7 @@ class FEM:
         if len(cls.mesh.FSI) > 0:
             cls.solidMesh = FSISolidMesh(cls.mesh, cls.fluid)
             cls.BC_solid = cls.solidMesh.build_BCdict(cls.fluid.FSIForces)
-            SolidFEM.set_parameters(cls.solidMesh, cls.BC_solid, cls.IC, float(SolidProp['h']), float(SolidProp['E']), dt, float(SolidProp['rho']), float(SolidProp['nu']), float(SolidProp['gamma']), float(SolidProp['beta']), [0,0], 1.0/cls.Ga**2, SolidProp['relax'])
+            SolidFEM.set_parameters(cls.solidMesh, cls.BC_solid, cls.IC, float(SolidProp['h']), float(SolidProp['E']), dt, float(SolidProp['rho']), float(SolidProp['nu']), float(SolidProp['gamma']), float(SolidProp['beta']), [0,0], 1.0/cls.Ga**2, SolidProp['relax'], SolidProp['p_relax'])
         
         
         if len(cls.mesh.FSI) == 0:

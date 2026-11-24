@@ -67,6 +67,27 @@ ForEach-Object {
     scp -P 51 joao@146.164.26.42:$_ .
 }
 
+ssh -p 51 joao@146.164.26.42 "ls ~/FEM-solver/Cases/balloon2/Results/*sol-*" |
+Where-Object {
+    if ($_ -match '(solid_)?sol-(\d+)') {
+        $num = [int]$Matches[2]
+        $num -ge 100 
+    }
+} |
+ForEach-Object {
+    scp -P 51 joao@146.164.26.42:$_ .
+}
+
+ssh -p 51 joao@146.164.26.42 "ls ~/FEM-solver/Cases/FSI_Turek100_AC/Results/*sol-*" |
+Where-Object {
+    if ($_ -match '(solid_)?sol-(\d+)') {
+        $num = [int]$Matches[2]
+        $num -ge 9200
+    }
+} |
+ForEach-Object {
+    scp -P 51 joao@146.164.26.42:$_ .
+}
 
 
 

@@ -163,7 +163,9 @@ def main():
                 # u_prime_x_ant = SolidFEM.u_prime_x
                 # FSIForces_ant = FEM.fluid.FSIForces[:,0].copy()
                 u_ant = SolidFEM.u
-                p_ant = fluid.p
+                u_relax_ant = SolidFEM.u_relax
+                # p_ant = fluid.p
+                forces_ant = np.linalg.norm(fluid.FSIForces, axis=1)
                 # ux_relax_ant = SolidFEM.ux_relax
                 # vx_ant = fluid.vx
                 for j in range(fluid_steps):
@@ -185,16 +187,18 @@ def main():
                 # error = np.linalg.norm(fluid.vx - vx_ant)/np.linalg.norm(fluid.vx)
                 # error = max(abs(SolidFEM.ux - ux_ant))
                 error1 = np.linalg.norm(SolidFEM.u - u_ant)/np.linalg.norm(SolidFEM.u)
-                error2 = np.linalg.norm(SolidFEM.u - SolidFEM.u_relax)/np.linalg.norm(SolidFEM.u)
-                error3 = np.linalg.norm(fluid.p - p_ant)/np.linalg.norm(fluid.p)
-                p_scale = max(np.linalg.norm(fluid.p), 1.0)
-                error4 = np.linalg.norm(fluid.p - fluid.p_relax)/p_scale
+                error2 = np.linalg.norm(SolidFEM.u - u_relax_ant)/np.linalg.norm(SolidFEM.u)
+                diff_forces= max(np.abs(np.linalg.norm(fluid.FSIForces, axis=1) - forces_ant))
+                # error3 = np.linalg.norm(fluid.p - p_ant)/np.linalg.norm(fluid.p)
+                # p_scale = max(np.linalg.norm(fluid.p), 1.0)
+                # error4 = np.linalg.norm(fluid.p - fluid.p_relax)/p_scale
                 error = max(error1, error2)
                 # error = np.sqrt(sum((FEM.fluid.FSIForces[:,0] - FSIForces_ant)**2))
                 # error = max(abs(fluid.FSIForces[:,0] - FSIForces_ant))
                 if n_max > 0:
                     print('####################################################################################\n')
-                    print ('----------Main Loop Iteration ' + str(n) + ': Error 1 = ' + str(error1) + ' Error 2 = ' + str(error2) + ' Error 3 = ' + str(error3) + ' Error 4 = ' + str(error4) +'---------\n')
+                    # print ('----------Main Loop Iteration ' + str(n) + ': Error 1 = ' + str(error1) + ' Error 2 = ' + str(error2) + ' Error 3 = ' + str(error3) + ' Error 4 = ' + str(error4) +'---------\n')
+                    print ('----------Main Loop Iteration ' + str(n) + ': Error 1 = ' + str(error1) + ' Error 2 = ' + str(error2) + ' diff forces = ' + str(diff_forces) +'---------\n')
                     print('####################################################################################\n')
                 n+=1    
             

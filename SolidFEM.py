@@ -12,7 +12,7 @@ if sys.platform != "win32":
 class FEM:
     
     @classmethod
-    def set_parameters(cls, mesh, BC, IC, h, E, dt, rho, nu, gamma, beta, g=[0,0], Fr=1.0, relax=True):
+    def set_parameters(cls, mesh, BC, IC, h, E, dt, rho, nu, gamma, beta, g=[0,0], Fr=1.0, relax=True,p_relax=False):
         
         cls.E = E
         cls.rho = rho
@@ -27,6 +27,7 @@ class FEM:
         cls.robin = False
         cls.alpha = 0.5
         cls.relax = relax
+        cls.p_relax = p_relax
 
         cls.gamma = gamma
         cls.beta = beta
@@ -840,6 +841,7 @@ class FEM:
                 cls.mesh.fluid.vx[cls.mesh.IEN_orig] = cls.vx_relax[cls.mesh.IEN] #cls.u_prime_x[cls.mesh.IEN]
                 cls.mesh.fluid.vy[cls.mesh.IEN_orig] = cls.vy_relax[cls.mesh.IEN] #cls.u_prime_y[cls.mesh.IEN]
                 cls.mesh.fluid.p_relax = (1-cls.w_relax)*cls.mesh.fluid.p_relax + cls.w_relax*cls.mesh.fluid.p
+            
 
             cls.mesh.X = cls.X_orig + cls.ux
             cls.mesh.Y = cls.Y_orig + cls.uy
