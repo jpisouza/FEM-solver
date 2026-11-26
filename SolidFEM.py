@@ -732,7 +732,7 @@ class FEM:
 
         cls.int_i += 1 
                     
-        tol = 0.000001
+        tol = 1e-8
         error = 1.0
 
         du = np.zeros((2*cls.mesh.npoints), dtype='float')
