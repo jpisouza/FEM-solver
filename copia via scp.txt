@@ -71,7 +71,7 @@ ssh -p 51 joao@146.164.26.42 "ls ~/FEM-solver/Cases/balloon2/Results/*sol-*" |
 Where-Object {
     if ($_ -match '(solid_)?sol-(\d+)') {
         $num = [int]$Matches[2]
-        $num -ge 100 
+        $num -ge 175 
     }
 } |
 ForEach-Object {
@@ -82,7 +82,7 @@ ssh -p 51 joao@146.164.26.42 "ls ~/FEM-solver/Cases/FSI_Turek100_AC/Results/*sol
 Where-Object {
     if ($_ -match '(solid_)?sol-(\d+)') {
         $num = [int]$Matches[2]
-        $num -ge 9200
+        $num -ge 9232
     }
 } |
 ForEach-Object {

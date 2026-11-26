@@ -873,7 +873,7 @@ class FEM:
                 cls.solid_u_prime_y[SolidFEM.mesh.IENbound_orig] = SolidFEM.u_prime_y[SolidFEM.mesh.IENbound]
                 cls.vetor_vy = sp.sparse.csr_matrix.dot((1.0/cls.dt)*cls.M,cls.fluid.vyd) + sp.sparse.csr_matrix.dot(cls.M,cls.fluid.Gr*cls.fluid.T + forces[:,1] -cls.fluid.Ga) + sp.sparse.csr_matrix.dot(cls.alpha*cls.Mb,cls.solid_u_prime_y)
             else:
-                cls.vetor_vy = sp.sparse.csr_matrix.dot((1.0/cls.dt)*cls.M,cls.fluid.vyd) + sp.sparse.csr_matrix.dot(cls.M,cls.fluid.Gr*cls.fluid.T + forces[:,1] -cls.fluid.Ga)
+                cls.vetor_vy = sp.sparse.csr_matrix.dot((1.0/cls.dt)*cls.M,cls.fluid.vyd) #+ sp.sparse.csr_matrix.dot(cls.M,cls.fluid.Gr*cls.fluid.T + forces[:,1] -cls.fluid.Ga)
             cls.vetor_T = sp.sparse.csr_matrix.dot((1.0/cls.dt)*cls.M_T,cls.fluid.Td)
         
         if cls.compressible:
@@ -907,6 +907,8 @@ class FEM:
                             cls.vetor_vx[j] = u_max*(1.0 - (2.0*(cls.mesh.Y[j]-ref)/h)**2)*(np.sin(np.pi*(cls.i*cls.dt + 1.5)) + 1.0)/2.0
                         else:
                             cls.vetor_vx[j] = u_max*(1.0 - (2.0*(cls.mesh.Y[j]-ref)/h)**2)
+                    if BC[i]['osc'] == 'True':
+                        cls.vetor_vx[j] = cls.vetor_vx[j]*(1-np.cos(2*np.pi*cls.i*cls.dt/5))
                             
                 if 'Profile' in BC[i]['vy']:                    
                     u_0 = float(BC[i]['vy'].split('-')[1])
@@ -978,6 +980,9 @@ class FEM:
                                 cls.vetor_vx[j] = u_max*(1.0 - (2.0*(cls.mesh.Y[j]-ref)/h)**2)*(np.sin(np.pi*(cls.i*cls.dt + 1.5)) + 1.0)/2.0
                             else:
                                 cls.vetor_vx[j] = u_max*(1.0 - (2.0*(cls.mesh.Y[j]-ref)/h)**2)
+                        if BC[i]['osc'] == 'True':
+                            cls.vetor_vx[j] = cls.vetor_vx[j]*(1-np.cos(2*np.pi*cls.i*cls.dt/5))
+                        
 
                 if 'Profile' in BC[i]['vy']:
                     row = cls.Matriz.getrow(j + cls.mesh.npoints)

@@ -157,6 +157,8 @@ class Case:
                 child.attrib['amp'] = 1.0
             if 'ramp' not in child.attrib.keys():
                 child.attrib['ramp'] = 'None'
+            if 'osc' not in child.attrib.keys():
+                child.attrib['osc'] = 'None'
             BC_list.append(child.attrib)
         BC_list.reverse() 
         
@@ -171,6 +173,7 @@ class Case:
                 FSI_bound['freq'] = 0
                 FSI_bound['amp'] = 1.0
                 FSI_bound['ramp'] = 'None'
+                FSI_bound['osc'] = 'None'
                 FSI_list.append(FSI_bound)
             BC_list = BC_list + FSI_list
             

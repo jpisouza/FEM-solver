@@ -678,9 +678,9 @@ class FEM:
         if cls.mesh.FSI_flag:
             if cls.relax:
                 w_relax_min = 0.01
-                w_relax_max = 0.8
+                w_relax_max = 0.9
                 if n == 0:
-                    cls.w_relax = 0.1
+                    cls.w_relax = 0.6
                     cls.r = cls.u - cls.u_relax
                 else:
                     r_ant = cls.r.copy()
