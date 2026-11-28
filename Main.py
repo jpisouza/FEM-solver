@@ -162,10 +162,10 @@ def main():
                 # print ('--------Start of convergence iteration ' + str(n) + ' --------\n')
                 # u_prime_x_ant = SolidFEM.u_prime_x
                 # FSIForces_ant = FEM.fluid.FSIForces[:,0].copy()
-                u_ant = SolidFEM.u
-                u_relax_ant = SolidFEM.u_relax
+                u_ant = SolidFEM.u.copy()
+                u_relax_ant = SolidFEM.u_relax.copy()
                 # p_ant = fluid.p
-                forces_ant = fluid.FSIForces
+                forces_ant = fluid.FSIForces.copy()
                 # ux_relax_ant = SolidFEM.ux_relax
                 # vx_ant = fluid.vx
                 for j in range(fluid_steps):
