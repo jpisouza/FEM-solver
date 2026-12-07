@@ -104,7 +104,7 @@ class Case:
             if 'Fluid_conv' in parSolid.attrib:
                 SolidProp['Fluid_conv'] = int(parSolid.attrib['Fluid_conv'])
                 
-            SolidProp['AC_conv'] = 45
+            SolidProp['AC_conv'] = 0
             if 'AC_conv' in parSolid.attrib:
                 SolidProp['AC_conv'] = int(parSolid.attrib['AC_conv'])
                 
