@@ -203,7 +203,7 @@ def main():
                 if n_max > 0:
                     print('####################################################################################\n')
                     # print ('----------Main Loop Iteration ' + str(n) + ': Error 1 = ' + str(error1) + ' Error 2 = ' + str(error2) + ' Error 3 = ' + str(error3) + ' Error 4 = ' + str(error4) +'---------\n')
-                    print ('----------Main Loop Iteration ' + str(n) + ': Error 1 = ' + str(error1) + ' Error 2 = ' + str(error2) + ' diff forces = ' + str(diff_forces) +'---------\n')
+                    print ('----------Main Loop Iteration ' + str(n) + ': Error 1 = ' + str(abs1/den) + ' Error 2 = ' + str(abs2/den) + ' diff forces = ' + str(diff_forces) +'---------\n')
                     print('####################################################################################\n')
                 n+=1    
             
