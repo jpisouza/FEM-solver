@@ -157,8 +157,9 @@ def main():
             n_max = 0
             if i>=SolidProp['Fluid_conv']:
                 n_max = 30
-            error = 1000.0
-            while error >= 1e-5 and n <= n_max:
+            error_rel = 1000.0
+            error_abs = 1000.0
+            while (error_rel >= 1e-5 and error_abs >= 1e-6) and n <= n_max:
                 # print ('--------Start of convergence iteration ' + str(n) + ' --------\n')
                 # u_prime_x_ant = SolidFEM.u_prime_x
                 # FSIForces_ant = FEM.fluid.FSIForces[:,0].copy()
@@ -186,13 +187,17 @@ def main():
                 # error = np.linalg.norm(SolidFEM.u_prime_x - u_prime_x_ant)/np.linalg.norm(SolidFEM.u_prime_x)
                 # error = np.linalg.norm(fluid.vx - vx_ant)/np.linalg.norm(fluid.vx)
                 # error = max(abs(SolidFEM.ux - ux_ant))
-                error1 = np.linalg.norm(SolidFEM.u - u_ant)/(np.linalg.norm(SolidFEM.u)+1e-2)
-                error2 = np.linalg.norm(SolidFEM.u - u_relax_ant)/(np.linalg.norm(SolidFEM.u)+1e-2)
+                norm_u = np.linalg.norm(SolidFEM.u)
+
+                abs1 = np.linalg.norm(SolidFEM.u - u_ant)
+                abs2 = np.linalg.norm(SolidFEM.u - u_relax_ant)
                 diff_forces= max(np.linalg.norm(fluid.FSIForces - forces_ant, axis=1))
                 # error3 = np.linalg.norm(fluid.p - p_ant)/np.linalg.norm(fluid.p)
                 # p_scale = max(np.linalg.norm(fluid.p), 1.0)
-                # error4 = np.linalg.norm(fluid.p - fluid.p_relax)/p_scale                
-                error = max(error1, error2)
+                # error4 = np.linalg.norm(fluid.p - fluid.p_relax)/p_scale 
+                den = max(norm_u, 1e-6)
+                error_rel = max(abs1/den, abs2/den)
+                error_abs = max(abs1, abs2)
                 # error = np.sqrt(sum((FEM.fluid.FSIForces[:,0] - FSIForces_ant)**2))
                 # error = max(abs(fluid.FSIForces[:,0] - FSIForces_ant))
                 if n_max > 0:
