@@ -159,7 +159,7 @@ def main():
                 n_max = 30
             error_rel = 1000.0
             error_abs = 1000.0
-            while (error_rel >= 1e-5 and error_abs >= 1e-5) and n <= n_max:
+            while (error_rel >= SolidProp['tol_FSI'] and error_abs >= SolidProp['tol_FSI']) and n <= n_max:
                 # print ('--------Start of convergence iteration ' + str(n) + ' --------\n')
                 # u_prime_x_ant = SolidFEM.u_prime_x
                 # FSIForces_ant = FEM.fluid.FSIForces[:,0].copy()
@@ -204,7 +204,7 @@ def main():
                 if n_max > 0:
                     print('####################################################################################\n')
                     # print ('----------Main Loop Iteration ' + str(n) + ': Error 1 = ' + str(error1) + ' Error 2 = ' + str(error2) + ' Error 3 = ' + str(error3) + ' Error 4 = ' + str(error4) +'---------\n')
-                    print ('----------Main Loop Iteration ' + str(n) + ': Error 1 = ' + str(abs1_norm/den) + ' Error 2 = ' + str(abs2_norm/den) + ' diff forces = ' + str(diff_forces) +'---------\n')
+                    print (str(i) + '---------->Main Loop Iteration ' + str(n) + ': Error 1 = ' + str(abs1_norm/den) + ' Error 2 = ' + str(abs2_norm/den) + ' diff forces = ' + str(diff_forces) +'---------\n')
                     print('----------Absolute error = ' + str(error_abs) + '---------\n')
                     print('####################################################################################\n')
                 n+=1    

@@ -121,6 +121,10 @@ class Case:
             if 'p_relax' in parSolid.attrib:
                 if parSolid.attrib['p_relax'] == "True":
                     SolidProp['p_relax'] = True
+            
+            SolidProp['tol_FSI'] = 1e-5
+            if 'tol_FSI' in parSolid.attrib:
+                SolidProp['tol_FSI'] = float(parSolid.attrib['tol_FSI'])
                 
             
         particles = par.attrib['particles']
