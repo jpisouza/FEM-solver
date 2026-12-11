@@ -72,7 +72,18 @@ ssh -p 51 joao@146.164.26.42 "ls ~/FEM-solver/Cases/FSI_Turek100_AC/Results/*sol
 Where-Object {
     if ($_ -match '(solid_)?sol-(\d+)') {
         $num = [int]$Matches[2]
-        $num -ge 9494
+        $num -ge 9506
+    }
+} |
+ForEach-Object {
+    scp -P 51 joao@146.164.26.42:$_ .
+}
+
+ssh -p 51 joao@146.164.26.42 "ls ~/FEM-solver/Cases/FSI_Turek100_AC2/Results/*sol-*" |
+Where-Object {
+    if ($_ -match '(solid_)?sol-(\d+)') {
+        $num = [int]$Matches[2]
+        $num -ge 1608
     }
 } |
 ForEach-Object {

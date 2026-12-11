@@ -289,9 +289,9 @@ class FEM:
                 L2 = ((cls.mesh.X[v3] - cls.mesh.X[v2])**2 + (cls.mesh.Y[v3] - cls.mesh.Y[v2])**2)**0.5
                 L = L1 + L2
                 
-                Mbe = (L/30)* np.array([[4, 2, -1],
-                                        [2, 16, 2],
-                                        [-1, 2, 4]])
+                Mbe = (L/30)*np.array([[ 4, -1,  2],
+                                        [-1,  4,  2],
+                                        [ 2,  2, 16]])
                 
                 for ilocal in range(0,3):
                       iglobal = SolidFEM.mesh.IENbound_orig[e,ilocal]
