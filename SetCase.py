@@ -126,6 +126,10 @@ class Case:
             if 'tol_FSI' in parSolid.attrib:
                 SolidProp['tol_FSI'] = float(parSolid.attrib['tol_FSI'])
                 
+            SolidProp['mesh_exp'] = 2
+            if 'mesh_exp' in parSolid.attrib:
+                SolidProp['mesh_exp'] = float(parSolid.attrib['mesh_exp'])
+                
             
         particles = par.attrib['particles']
         if particles == 'True':
