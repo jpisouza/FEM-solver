@@ -60,6 +60,10 @@ class FEM:
             cls.porous = True
         
         cls.fluid.FSIForces = np.zeros((cls.mesh.npoints,2), dtype='float')
+        cls.vx_minus = np.zeros((cls.mesh.npoints), dtype='float')
+        cls.vy_minus = np.zeros((cls.mesh.npoints), dtype='float')
+        cls.T_minus = np.zeros((cls.mesh.npoints), dtype='float')
+        cls.cSL = 1.0
                 
         if len(cls.mesh.FSI) > 0:
             cls.solidMesh = FSISolidMesh(cls.mesh, cls.fluid)
@@ -778,7 +782,7 @@ class FEM:
         if cls.robin:
             A11 = (1.0/cls.dt)*cls.M + (1.0/cls.Re)*cls.K + cls.alpha*cls.Mb
         else:
-            A11 = (1.0/cls.dt)*cls.M + (1.0/cls.Re)*cls.K     
+            A11 = (cls.cSL/cls.dt)*cls.M + (1.0/cls.Re)*cls.K     
         A22 = A11
         A12 = None
         
@@ -793,7 +797,7 @@ class FEM:
                                           [ A12, A22, -cls.Gy],
                                           [ cls.Dx, cls.Dy, None]])
         
-        cls.Matriz_T=(1.0/cls.dt)*cls.M_T + (1.0/(cls.Re*cls.Pr))*cls.K_T
+        cls.Matriz_T=(cls.cSL/cls.dt)*cls.M_T + (1.0/(cls.Re*cls.Pr))*cls.K_T
         
         cls.Matriz = cls.Matriz.tocsr()
         cls.Matriz_orig = cls.Matriz.copy()
@@ -1147,9 +1151,15 @@ class FEM:
         cls.dt = dt
         if n==0:
             cls.p_minus = cls.fluid.p.copy()
+            cls.vx_minus_minus = cls.vx_minus.copy()
             cls.vx_minus = cls.fluid.vx.copy()
+            cls.vy_minus_minus = cls.vy_minus.copy()
             cls.vy_minus = cls.fluid.vy.copy()
+            cls.T_minus_minus = cls.T_minus.copy()
             cls.T_minus = cls.fluid.T.copy()
+            if len(cls.mesh.FSI) > 0:
+                cls.vxEuler_minus = cls.vx_minus - cls.mesh.mesh_displacement[:,0]/cls.dt
+                cls.vyEuler_minus = cls.vy_minus - cls.mesh.mesh_displacement[:,1]/cls.dt
         if SL_matrix:
             start = timer()
             if cls.mesh.IEN.shape[1]==4:
@@ -1167,23 +1177,61 @@ class FEM:
                     cls.mesh.node_list[i].T = cls.fluid.T[i]
             else:
                 #Using parallel ------------------------------------------------------
-                # element = 'Tri6'
-                # SLelem = getattr(SL_, element)
-                # vxALE = cls.mesh.mesh_displacement[:,0]/cls.dt
-                # vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
-                # vxEuler = cls.fluid.vx - vxALE
-                # vyEuler = cls.fluid.vy - vyALE
-                # sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEuler,vyEuler)
-                # sl1.compute(dt)
-                # cls.fluid.vxd = sl1.conv*cls.fluid.vx
-                # cls.fluid.vyd = sl1.conv*cls.fluid.vy
-                # cls.fluid.Td = sl1.conv*cls.fluid.T
+                element = 'Tri6'
+                SLelem = getattr(SL_, element)
+                
+                if len(cls.mesh.FSI) == 0 or cls.int_i == 0 or cls.SolidProp['SL'] == 1:
+                    vxALE = cls.mesh.mesh_displacement[:,0]/cls.dt
+                    vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
+                    vxEuler = cls.fluid.vx - vxALE
+                    vyEuler = cls.fluid.vy - vyALE
+                    sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEuler,vyEuler)
+                    sl1.compute(dt)
+                    cls.fluid.vxd = sl1.conv*cls.vx_minus
+                    cls.fluid.vyd = sl1.conv*cls.vy_minus
+                    cls.fluid.Td = sl1.conv*cls.T_minus
+                else:
+                    #Second order semi-Lagrangian---------------------------------------------------------
+                    cls.cSL = 3.0/2.0
+                    
+                    #Trajectory n<------n+1-------------------------
+                    
+                    vxALE = cls.mesh.mesh_displacement[:,0]/cls.dt
+                    vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
+                    vxEuler = cls.fluid.vx - vxALE
+                    vyEuler = cls.fluid.vy - vyALE
+                    
+                    vxEulerMod = 0.5*(vxEuler + cls.vxEuler_minus)
+                    vyEulerMod = 0.5*(vyEuler + cls.vyEuler_minus)
+                    sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEulerMod,vyEulerMod)
+                    sl1.compute(dt)
+                    
+                    vxd1 = sl1.conv*cls.vx_minus
+                    vyd1 = sl1.conv*cls.vy_minus
+                    Td1 = sl1.conv*cls.T_minus
+                    
+                    #Trajectory n-1<------n+1-------------------------
+                    
+                    vxEulerMod = 2.0*cls.vxEuler_minus
+                    vyEulerMod = 2.0*cls.vyEuler_minus
+                    sl2 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEulerMod,vyEulerMod)
+                    sl2.compute(dt)
+                    
+                    vxd2 = sl2.conv*cls.vx_minus_minus
+                    vyd2 = sl2.conv*cls.vy_minus_minus
+                    Td2 = sl2.conv*cls.T_minus_minus
+                    
+                    
+                    cls.fluid.vxd = 2.0*vxd1 - 0.5*vxd2
+                    cls.fluid.vyd = 2.0*vyd1 - 0.5*vyd2
+                    cls.fluid.Td = 2.0*Td1 - 0.5*Td2
+                    
                 #End of parallel ------------------------------------------------------
-                sl = SL.Quad(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,cls.fluid.vx,cls.fluid.vy, cls.mesh.mesh_displacement)
-                sl.compute(cls.dt)
-                cls.fluid.vxd = sl.conv*cls.vx_minus
-                cls.fluid.vyd = sl.conv*cls.vy_minus
-                cls.fluid.Td = sl.conv*cls.T_minus
+                # sl = SL.Quad(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,cls.fluid.vx,cls.fluid.vy, cls.mesh.mesh_displacement)
+                # sl.compute(cls.dt)
+                # cls.fluid.vxd = sl.conv*cls.vx_minus
+                # cls.fluid.vyd = sl.conv*cls.vy_minus
+                # cls.fluid.Td = sl.conv*cls.T_minus
                 for i in range(cls.mesh.npoints):
                     cls.mesh.node_list[i].vx = cls.fluid.vx[i]
                     cls.mesh.node_list[i].vy = cls.fluid.vy[i]

@@ -129,6 +129,10 @@ class Case:
             SolidProp['mesh_exp'] = 2
             if 'mesh_exp' in parSolid.attrib:
                 SolidProp['mesh_exp'] = float(parSolid.attrib['mesh_exp'])
+            
+            SolidProp['SL'] = 1
+            if 'SL' in parSolid.attrib:
+                SolidProp['SL'] = int(parSolid.attrib['SL'])
                 
             
         particles = par.attrib['particles']
