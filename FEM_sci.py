@@ -1157,9 +1157,8 @@ class FEM:
             cls.vy_minus = cls.fluid.vy.copy()
             cls.T_minus_minus = cls.T_minus.copy()
             cls.T_minus = cls.fluid.T.copy()
-            if len(cls.mesh.FSI) > 0:
-                cls.vxEuler_minus = cls.vx_minus - cls.mesh.mesh_displacement[:,0]/cls.dt
-                cls.vyEuler_minus = cls.vy_minus - cls.mesh.mesh_displacement[:,1]/cls.dt
+            cls.vxEuler_minus = cls.vx_minus - cls.mesh.mesh_displacement[:,0]/cls.dt
+            cls.vyEuler_minus = cls.vy_minus - cls.mesh.mesh_displacement[:,1]/cls.dt
         if SL_matrix:
             start = timer()
             if cls.mesh.IEN.shape[1]==4:
@@ -1185,7 +1184,7 @@ class FEM:
                     vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
                     vxEuler = cls.fluid.vx - vxALE
                     vyEuler = cls.fluid.vy - vyALE
-                    sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEuler,vyEuler)
+                    sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,cls.vxEuler_minus,cls.vyEuler_minus)
                     sl1.compute(dt)
                     cls.fluid.vxd = sl1.conv*cls.vx_minus
                     cls.fluid.vyd = sl1.conv*cls.vy_minus
