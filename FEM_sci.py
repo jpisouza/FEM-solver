@@ -62,6 +62,8 @@ class FEM:
         cls.fluid.FSIForces = np.zeros((cls.mesh.npoints,2), dtype='float')
         cls.vx_minus = np.zeros((cls.mesh.npoints), dtype='float')
         cls.vy_minus = np.zeros((cls.mesh.npoints), dtype='float')
+        cls.vxEuler_minus = np.zeros((cls.mesh.npoints), dtype='float')
+        cls.vyEuler_minus = np.zeros((cls.mesh.npoints), dtype='float')
         cls.T_minus = np.zeros((cls.mesh.npoints), dtype='float')
         cls.cSL = 1.0
                 
@@ -1157,7 +1159,9 @@ class FEM:
             cls.vy_minus = cls.fluid.vy.copy()
             cls.T_minus_minus = cls.T_minus.copy()
             cls.T_minus = cls.fluid.T.copy()
+            cls.vxEuler_minus_minus = cls.vxEuler_minus.copy()
             cls.vxEuler_minus = cls.vx_minus - cls.mesh.mesh_displacement[:,0]/cls.dt
+            cls.vyEuler_minus_minus = cls.vyEuler_minus.copy()
             cls.vyEuler_minus = cls.vy_minus - cls.mesh.mesh_displacement[:,1]/cls.dt
         if SL_matrix:
             start = timer()
@@ -1200,8 +1204,10 @@ class FEM:
                     vxEuler = cls.fluid.vx - vxALE
                     vyEuler = cls.fluid.vy - vyALE
                     
-                    vxEulerMod = 0.5*(vxEuler + cls.vxEuler_minus)
-                    vyEulerMod = 0.5*(vyEuler + cls.vyEuler_minus)
+                    # vxEulerMod = 0.5*(vxEuler + cls.vxEuler_minus)
+                    # vyEulerMod = 0.5*(vyEuler + cls.vyEuler_minus)
+                    vxEulerMod = (3.0/2.0)*cls.vxEuler_minus - (1.0/2.0)*cls.vxEuler_minus_minus
+                    vyEulerMod = (3.0/2.0)*cls.vyEuler_minus - (1.0/2.0)*cls.vyEuler_minus_minus
                     sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEulerMod,vyEulerMod)
                     sl1.compute(dt)
                     
