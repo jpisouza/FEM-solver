@@ -286,7 +286,7 @@ class mesh:
                 node.FSI_dist = [ID,dist_min]
         
 
-    def calc_normal(self, int_i):
+    def calc_normal(self, int_i, n):
         
         self.normal_vect = np.zeros((len(self.X),2), dtype='float')
         for edge in self.FSI_dict_list:
@@ -311,7 +311,7 @@ class mesh:
                 edge['norm'][2][1] = edge['norm'][2][1]/mod
                 edge['norm'][2][0] = edge['norm'][2][0]/mod
                 
-                if int_i == 0:
+                if int_i == 0 and n == 0:
                     for e in range (self.ne):
                         if e not in self.solid_elem:
                             if all(edge['nodes'][:2] == self.IEN[e,:2]) or all(edge['nodes'][:2] == self.IEN[e,1:3]) or all(edge['nodes'][:2] == np.array([self.IEN[e,2],self.IEN[e,0]])):

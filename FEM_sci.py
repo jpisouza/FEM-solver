@@ -44,7 +44,7 @@ class FEM:
         cls.COO_flag = COO_flag
         cls.SolidProp = SolidProp
         cls.IC = IC
-        cls.int_i = 0 #internal count
+        cls.int_i = -1 #internal count
         cls.robin = False
         cls.alpha = 0.5
         cls.h_min = 0
@@ -1146,7 +1146,9 @@ class FEM:
     @classmethod
     def solve_fields(cls, i, forces, dt = 0.1, SL_matrix=False,neighborElem=[[]],oface=[],n=0,fluid_conv=0,AC_conv=0):
         cls.i = i
-        if i > 0 and cls.int_i < 1 and type(cls.IC['mesh_X']) == np.ndarray:
+        if n == 0:
+            cls.int_i += 1
+        if cls.i > 0 and (cls.int_i < 1 and n == 0) and type(cls.IC['mesh_X']) == np.ndarray:
             cls.mesh.X = cls.IC['mesh_X']
             cls.mesh.Y = cls.IC['mesh_Y']
         
@@ -1288,7 +1290,7 @@ class FEM:
                     end = timer()
                     print('time --> Set boundaries = ' + str(end-start) + ' [s]')
                     
-            if cls.i >= 0.9*fluid_conv or cls.int_i < 1: #Does not build the matrices while the solid is frozen (except in the first time step)
+            if cls.i >= 0.9*fluid_conv or (cls.int_i < 1 and n == 0): #Does not build the matrices while the solid is frozen (except in the first time step)
                 start = timer()
                 cls.build_quad_GQ_COO()               
                 cls.set_block_matrices(cls.BC)
@@ -1416,13 +1418,13 @@ class FEM:
                 cls.fluid.p_quad[cls.mesh.IEN[:,i]]  = (cls.fluid.p_quad[cls.mesh.IEN[:,j]] + cls.fluid.p_quad[cls.mesh.IEN[:,i-3]])/2.0     
         
         
-        cls.mesh.calc_normal(cls.int_i)
+        cls.mesh.calc_normal(cls.int_i, n)
         cls.calcFSIForces(cls.mesh.normal_vect)
         if len(cls.mesh.FSI) > 0:
             cls.solidMesh.update_forces(cls.fluid.FSIForces, cls.BC_solid)
         # cls.mesh.mesh_displacement = np.zeros((cls.mesh.npoints,2), dtype = 'float')
         
-        cls.int_i += 1
+        # cls.int_i += 1
         
         return cls.fluid
     
