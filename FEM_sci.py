@@ -1190,7 +1190,7 @@ class FEM:
                     vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
                     vxEuler = cls.fluid.vx - vxALE
                     vyEuler = cls.fluid.vy - vyALE
-                    sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEuler,vyEuler)
+                    sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,cls.vxEuler_minus,cls.vyEuler_minus)
                     sl1.compute(dt)
                     cls.fluid.vxd = sl1.conv*cls.vx_minus
                     cls.fluid.vyd = sl1.conv*cls.vy_minus
