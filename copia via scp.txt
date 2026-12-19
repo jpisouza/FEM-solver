@@ -94,7 +94,7 @@ ssh -p 51 joao@146.164.26.42 "ls ~/FEM-solver/Cases/flap/Results/*sol-*" |
 Where-Object {
     if ($_ -match '(solid_)?sol-(\d+)') {
         $num = [int]$Matches[2]
-        $num -ge 80 -and $num -le 473
+        $num -ge 0 -and $num -le 180
     }
 } |
 ForEach-Object {

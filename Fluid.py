@@ -23,9 +23,9 @@ class Fluid:
             if mesh.mesh_kind == 'mini':
                 self.T = float(IC['T'])*np.ones((mesh.npoints_p), dtype='float')
                 
-            for node in self.mesh.solid_nodes:
-                self.vx[node] = 0
-                self.vy[node] = 0
+            # for node in self.mesh.solid_nodes:
+            #     self.vx[node] = 0
+            #     self.vy[node] = 0
         else:           
             self.vx = IC['vx']
             self.vy = IC['vy']
