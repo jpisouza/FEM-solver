@@ -1191,53 +1191,54 @@ class FEM:
                 element = 'Tri6'
                 SLelem = getattr(SL_, element)
                 
-                if len(cls.mesh.FSI) == 0 or cls.int_i == 0 or cls.SolidProp['SL'] == 1:
-                    vxALE = cls.mesh.mesh_displacement[:,0]/cls.dt
-                    vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
-                    vxEuler = cls.fluid.vx - vxALE
-                    vyEuler = cls.fluid.vy - vyALE
-                    sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEuler,vyEuler)
-                    sl1.compute(dt)
-                    cls.fluid.vxd = sl1.conv*cls.vx_minus
-                    cls.fluid.vyd = sl1.conv*cls.vy_minus
-                    cls.fluid.Td = sl1.conv*cls.T_minus
-                elif cls.SolidProp['SL'] == 2:
-                    #Second order semi-Lagrangian---------------------------------------------------------
-                    cls.cSL = 3.0/2.0
-                    
-                    #Trajectory n<------n+1-------------------------
-                    
-                    vxALE = cls.mesh.mesh_displacement[:,0]/cls.dt
-                    vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
-                    vxEuler = cls.fluid.vx - vxALE
-                    vyEuler = cls.fluid.vy - vyALE
-                    
-                    # vxEulerMod = 0.5*(vxEuler + cls.vxEuler_minus)
-                    # vyEulerMod = 0.5*(vyEuler + cls.vyEuler_minus)
-                    vxEulerMod = (3.0/2.0)*cls.vxEuler_minus - (1.0/2.0)*cls.vxEuler_minus_minus
-                    vyEulerMod = (3.0/2.0)*cls.vyEuler_minus - (1.0/2.0)*cls.vyEuler_minus_minus
-                    sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEulerMod,vyEulerMod)
-                    sl1.compute(dt)
-                    
-                    vxd1 = sl1.conv*cls.vx_minus
-                    vyd1 = sl1.conv*cls.vy_minus
-                    Td1 = sl1.conv*cls.T_minus
-                    
-                    #Trajectory n-1<------n+1-------------------------
-                    
-                    vxEulerMod = 2.0*cls.vxEuler_minus
-                    vyEulerMod = 2.0*cls.vyEuler_minus
-                    sl2 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEulerMod,vyEulerMod)
-                    sl2.compute(dt)
-                    
-                    vxd2 = sl2.conv*cls.vx_minus_minus
-                    vyd2 = sl2.conv*cls.vy_minus_minus
-                    Td2 = sl2.conv*cls.T_minus_minus
-                    
-                    
-                    cls.fluid.vxd = 2.0*vxd1 - 0.5*vxd2
-                    cls.fluid.vyd = 2.0*vyd1 - 0.5*vyd2
-                    cls.fluid.Td = 2.0*Td1 - 0.5*Td2
+                if cls.SolidProp['SL'] > 0:
+                    if len(cls.mesh.FSI) == 0 or cls.int_i == 0 or cls.SolidProp['SL'] == 1:
+                        vxALE = cls.mesh.mesh_displacement[:,0]/cls.dt
+                        vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
+                        vxEuler = cls.fluid.vx - vxALE
+                        vyEuler = cls.fluid.vy - vyALE
+                        sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEuler,vyEuler)
+                        sl1.compute(dt)
+                        cls.fluid.vxd = sl1.conv*cls.vx_minus
+                        cls.fluid.vyd = sl1.conv*cls.vy_minus
+                        cls.fluid.Td = sl1.conv*cls.T_minus
+                    elif cls.SolidProp['SL'] == 2:
+                        #Second order semi-Lagrangian---------------------------------------------------------
+                        cls.cSL = 3.0/2.0
+                        
+                        #Trajectory n<------n+1-------------------------
+                        
+                        vxALE = cls.mesh.mesh_displacement[:,0]/cls.dt
+                        vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
+                        vxEuler = cls.fluid.vx - vxALE
+                        vyEuler = cls.fluid.vy - vyALE
+                        
+                        # vxEulerMod = 0.5*(vxEuler + cls.vxEuler_minus)
+                        # vyEulerMod = 0.5*(vyEuler + cls.vyEuler_minus)
+                        vxEulerMod = (3.0/2.0)*cls.vxEuler_minus - (1.0/2.0)*cls.vxEuler_minus_minus
+                        vyEulerMod = (3.0/2.0)*cls.vyEuler_minus - (1.0/2.0)*cls.vyEuler_minus_minus
+                        sl1 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEulerMod,vyEulerMod)
+                        sl1.compute(dt)
+                        
+                        vxd1 = sl1.conv*cls.vx_minus
+                        vyd1 = sl1.conv*cls.vy_minus
+                        Td1 = sl1.conv*cls.T_minus
+                        
+                        #Trajectory n-1<------n+1-------------------------
+                        
+                        vxEulerMod = 2.0*cls.vxEuler_minus
+                        vyEulerMod = 2.0*cls.vyEuler_minus
+                        sl2 = SLelem(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,vxEulerMod,vyEulerMod)
+                        sl2.compute(dt)
+                        
+                        vxd2 = sl2.conv*cls.vx_minus_minus
+                        vyd2 = sl2.conv*cls.vy_minus_minus
+                        Td2 = sl2.conv*cls.T_minus_minus
+                        
+                        
+                        cls.fluid.vxd = 2.0*vxd1 - 0.5*vxd2
+                        cls.fluid.vyd = 2.0*vyd1 - 0.5*vyd2
+                        cls.fluid.Td = 2.0*Td1 - 0.5*Td2
                     
                 elif cls.SolidProp['SL'] == 0:
                     cls.fluid.vxd = cls.vx_minus
