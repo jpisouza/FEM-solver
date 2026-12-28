@@ -114,10 +114,11 @@ class Element1D:
 #                    xi
 #
 class Element2D:
- def __init__(_self,_X,_Y):
+ def __init__(_self,_X,_Y,_vEuler=None):
 
   _self.X = _X
   _self.Y = _Y
+  _self.vEuler = _vEuler
 
   _self.area    = 0.0
   _self.jacob   = 0.0
@@ -136,10 +137,16 @@ class Element2D:
   # (NUMGLEU).
   _self.localx = np.zeros((_self.NUMRULE), dtype='float')
   _self.localy = np.zeros((_self.NUMRULE), dtype='float')
+  _self.vxEuler = np.zeros((_self.NUMRULE,1),dtype='float')
+  _self.vyEuler = np.zeros((_self.NUMRULE,1),dtype='float')
   for k in range(0,_self.NUMRULE):
    for i in range(0,_self.NUMGLEU):
     _self.localx[k] += _self.X[v[i]] * _self.phiJ[k][i]
     _self.localy[k] += _self.Y[v[i]] * _self.phiJ[k][i]
+    #compute velocitys at the gauss points
+    if type(_self.vEuler) == np.ndarray:
+        _self.vxEuler[k] += _self.vEuler[v[i],0] * _self.phiJ[k][i]
+        _self.vyEuler[k] += _self.vEuler[v[i],1] * _self.phiJ[k][i]
 
   # compute the derivatives (d/dxi, d/deta) at each gauss point from the
   # referential element to the mesh elements, therefore
@@ -202,6 +209,7 @@ class Element2D:
   _self.dy   = np.dot(_self.gqPoints.T,       dphiJdy*abs(_self.jacob)*_self.gqWeights)
   _self.dmass= np.dot(_self.gqPoints.T,    _self.phiJ*abs(_self.jacob)*_self.gqWeights)
   _self.mass_p = np.dot( _self.gqPoints.T,_self.gqPoints*abs(_self.jacob)*_self.gqWeights)
+  _self.conv = np.dot(_self.phiJ.T, (_self.vxEuler*dphiJdx + _self.vyEuler*dphiJdy)*abs(_self.jacob)*_self.gqWeights)
 
    # compute area
   _self.area = (_self.jacob*_self.gqWeights).sum()
@@ -550,8 +558,8 @@ class Line(Element1D):
 #   - tri10 (cubic)
 #
 class Triangle(Element2D):
- def __init__(_self,_X,_Y,_NUMGLEU,_NUMGLEP,_NUMRULE):
-  super().__init__(_X,_Y)
+ def __init__(_self,_X,_Y,_NUMGLEU,_NUMGLEP,_NUMRULE,_vEuler):
+  super().__init__(_X,_Y,_vEuler)
 
   _self.NUMRULE = _NUMRULE
   _self.NUMGLEU = _NUMGLEU

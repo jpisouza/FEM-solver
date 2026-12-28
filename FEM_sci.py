@@ -62,6 +62,7 @@ class FEM:
         cls.fluid.FSIForces = np.zeros((cls.mesh.npoints,2), dtype='float')
         cls.vx_minus = np.zeros((cls.mesh.npoints), dtype='float')
         cls.vy_minus = np.zeros((cls.mesh.npoints), dtype='float')
+        cls.vEuler = np.zeros((cls.mesh.npoints,2), dtype='float')
         cls.vxEuler_minus = np.zeros((cls.mesh.npoints), dtype='float')
         cls.vyEuler_minus = np.zeros((cls.mesh.npoints), dtype='float')
         cls.T_minus = np.zeros((cls.mesh.npoints), dtype='float')
@@ -197,6 +198,7 @@ class FEM:
         kT_data = np.empty_like(m_data)
         gvx_data  = np.empty_like(m_data)
         gvy_data  = np.empty_like(m_data)
+        conv_data = 0*np.empty_like(m_data)
        
         gx_data  = np.empty(n_vp, dtype=np.float64)
         gy_data  = np.empty_like(gx_data)
@@ -214,7 +216,7 @@ class FEM:
         nprocs = max(1, cpu_count() - 1)
         local = clElement.parallel_get_matrices(
            element_class=element_class,# Triangle, Tetrahedron, Line...
-           constructor_args=(cls.mesh.X, cls.mesh.Y, dofVel,dofP,ngauss),
+           constructor_args=(cls.mesh.X, cls.mesh.Y, dofVel,dofP,ngauss,cls.vEuler),
            v_list=[cls.mesh.IEN[e] for e in range(cls.mesh.ne)],
            processes=nprocs,
            chunksize=max(1, cls.mesh.ne // (8 * nprocs)),
@@ -254,6 +256,9 @@ class FEM:
                 
             gvx_data[s_vv]  = local[e].gvx.ravel()
             gvy_data[s_vv]  = local[e].gvy.ravel()
+            
+            if cls.SolidProp['SL'] == 0:
+                conv_data[s_vv]  = local[e].conv.ravel()
           
             gx_data[s_vp]  = local[e].gx.ravel()
             gy_data[s_vp]  = local[e].gy.ravel()
@@ -282,6 +287,7 @@ class FEM:
         cls.Gy   = coo_matrix((gy_data,(ip , jp)),shape=(cls.mesh.npoints, cls.mesh.npoints_p)).tocsr()
         cls.Dx   = coo_matrix((dx_data, (ipd, jpd)),shape=(cls.mesh.npoints_p, cls.mesh.npoints)).tocsr()
         cls.Dy   = coo_matrix((dy_data, (ipd, jpd)),shape=(cls.mesh.npoints_p, cls.mesh.npoints)).tocsr()
+        cls.Conv = coo_matrix((conv_data, (iv , jv )),shape=(cls.mesh.npoints, cls.mesh.npoints)).tocsr()
         
         if len(cls.mesh.FSI) > 0: #Transfers K to the mesh for mesh velocity calculation in FSI
             cls.mesh.K = coo_matrix((kmesh_data,  (iv , jv )),shape=(cls.mesh.npoints, cls.mesh.npoints)).tocsr()
@@ -784,7 +790,7 @@ class FEM:
         if cls.robin:
             A11 = (1.0/cls.dt)*cls.M + (1.0/cls.Re)*cls.K + cls.alpha*cls.Mb
         else:
-            A11 = (cls.cSL/cls.dt)*cls.M + (1.0/cls.Re)*cls.K     
+            A11 = (cls.cSL/cls.dt)*cls.M + (1.0/cls.Re)*cls.K + cls.Conv 
         A22 = A11
         A12 = None
         
@@ -1195,7 +1201,7 @@ class FEM:
                     cls.fluid.vxd = sl1.conv*cls.vx_minus
                     cls.fluid.vyd = sl1.conv*cls.vy_minus
                     cls.fluid.Td = sl1.conv*cls.T_minus
-                else:
+                elif cls.SolidProp['SL'] == 2:
                     #Second order semi-Lagrangian---------------------------------------------------------
                     cls.cSL = 3.0/2.0
                     
@@ -1232,6 +1238,11 @@ class FEM:
                     cls.fluid.vxd = 2.0*vxd1 - 0.5*vxd2
                     cls.fluid.vyd = 2.0*vyd1 - 0.5*vyd2
                     cls.fluid.Td = 2.0*Td1 - 0.5*Td2
+                    
+                elif cls.SolidProp['SL'] == 0:
+                    cls.fluid.vxd = cls.vx_minus
+                    cls.fluid.vyd = cls.vy_minus
+                    cls.fluid.Td = cls.T_minus
                     
                 #End of parallel ------------------------------------------------------
                 # sl = SL.Quad(cls.mesh.IEN,cls.mesh.X,cls.mesh.Y,neighborElem,oface,cls.fluid.vx,cls.fluid.vy, cls.mesh.mesh_displacement)
@@ -1290,7 +1301,12 @@ class FEM:
                     end = timer()
                     print('time --> Set boundaries = ' + str(end-start) + ' [s]')
                     
-            if cls.i >= 0.9*fluid_conv or (cls.int_i < 1 and n == 0): #Does not build the matrices while the solid is frozen (except in the first time step)
+            if cls.i >= 0.9*fluid_conv or (cls.int_i < 1 and n == 0) or cls.SolidProp['SL'] == 0: #Does not build the matrices while the solid is frozen (except in the first time step)
+                vxALE = cls.mesh.mesh_displacement[:,0]/cls.dt
+                vyALE = cls.mesh.mesh_displacement[:,1]/cls.dt
+                vxEuler = cls.fluid.vx - vxALE
+                vyEuler = cls.fluid.vy - vyALE
+                cls.vEuler = np.column_stack((vxEuler, vyEuler))
                 start = timer()
                 cls.build_quad_GQ_COO()               
                 cls.set_block_matrices(cls.BC)
