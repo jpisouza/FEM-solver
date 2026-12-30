@@ -81,6 +81,7 @@ class Case:
                 compress_output = True
                 
         SolidProp = {}
+        SolidProp['SL'] = 1
         parSolid = cls.root.find('SolidInterface')
         if parSolid != None:
             SolidProp['E'] = parSolid.attrib['E']
@@ -130,7 +131,6 @@ class Case:
             if 'mesh_exp' in parSolid.attrib:
                 SolidProp['mesh_exp'] = float(parSolid.attrib['mesh_exp'])
             
-            SolidProp['SL'] = 1
             if 'SL' in parSolid.attrib:
                 SolidProp['SL'] = int(parSolid.attrib['SL'])
                 
