@@ -198,7 +198,7 @@ class FEM:
         kT_data = np.empty_like(m_data)
         gvx_data  = np.empty_like(m_data)
         gvy_data  = np.empty_like(m_data)
-        conv_data = 0*np.empty_like(m_data)
+        conv_data = np.empty_like(m_data)
        
         gx_data  = np.empty(n_vp, dtype=np.float64)
         gy_data  = np.empty_like(gx_data)
@@ -257,8 +257,7 @@ class FEM:
             gvx_data[s_vv]  = local[e].gvx.ravel()
             gvy_data[s_vv]  = local[e].gvy.ravel()
             
-            if cls.SolidProp['SL'] == 0:
-                conv_data[s_vv]  = local[e].conv.ravel()
+            conv_data[s_vv]  = local[e].conv.ravel()
           
             gx_data[s_vp]  = local[e].gx.ravel()
             gy_data[s_vp]  = local[e].gy.ravel()
@@ -790,7 +789,10 @@ class FEM:
         if cls.robin:
             A11 = (1.0/cls.dt)*cls.M + (1.0/cls.Re)*cls.K + cls.alpha*cls.Mb
         else:
-            A11 = (cls.cSL/cls.dt)*cls.M + (1.0/cls.Re)*cls.K + cls.Conv 
+            if cls.SolidProp['SL'] > 0:
+                A11 = (cls.cSL/cls.dt)*cls.M + (1.0/cls.Re)*cls.K 
+            else:
+                A11 = (cls.cSL/cls.dt)*cls.M + (1.0/cls.Re)*cls.K + cls.Conv 
         A22 = A11
         A12 = None
         
